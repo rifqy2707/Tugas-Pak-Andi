@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — rfqyy food</title>
+  <!-- FIX: Load style.css dulu, lalu Google Fonts -->
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+</head>
+<!-- FIX: Tambah class login-page agar grain overlay dari style.css aktif -->
+<body class="login-page">
+
+  <!-- Ambient blobs (dari style.css) -->
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+
+  <div class="login-wrap">
+    <!-- Panel Kiri: Brand -->
+    <div class="brand-panel">
+      <div class="brand-logo">🍔 RFQYY RESTO</div>
+      <div class="brand-tagline">
+        <h1>Pesan<br>Makanan<br>Favoritmu</h1>
+        <p>Cepat, segar, dan lezat —<br>langsung dari dapur ke mejamu.</p>
+      </div>
+      <div class="brand-pills">
+        <span class="pill">⚡ Fast Delivery</span>
+        <span class="pill">🌿 Fresh Ingredients</span>
+        <span class="pill">💳 QRIS &amp; DANA</span>
+      </div>
+    </div>
+
+    <!-- Panel Kanan: Form -->
+    <div class="form-panel">
+      <div class="form-title">Selamat Datang 👋</div>
+      <div class="form-sub">Masuk untuk mulai memesan</div>
+
+      <div class="input-group">
+        <label for="user">Username</label>
+        <input type="text" id="user" placeholder="Masukkan username" autocomplete="username">
+      </div>
+
+      <div class="input-group">
+        <label for="pass">Password</label>
+        <!-- FIX: hapus onkeydown inline, sudah dihandle di script.js -->
+        <input type="password" id="pass" placeholder="Masukkan password" autocomplete="current-password">
+      </div>
+
+      <!-- FIX: class hint → hint-box (sesuai style.css) -->
+      <div class="hint-box">💡 Demo: username &amp; password bebas, asal tidak kosong</div>
+
+      <button class="btn-login" onclick="login()">Masuk Sekarang →</button>
+
+      <div class="error-msg" id="errMsg">Username dan password tidak boleh kosong!</div>
+    </div>
+  </div>
+
+  <!-- FIX: HANYA <script src>, TIDAK ada konten inline di dalam tag ini.
+       Dulu ada: <script src="script.js"> ... kode inline ... </script>
+       Browser MENGABAIKAN konten inline jika ada atribut src → fungsi login() tidak jalan! -->
+  <script src="script.js"></script>
+
+</body>
+</html>

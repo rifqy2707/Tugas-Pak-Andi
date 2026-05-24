@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>rfqyy food — Menu</title>
+  <!-- FIX: Load style.css external. home.html versi lama tidak load style.css sama sekali,
+       hanya punya inline <style> yang menduplikasi variabel CSS dan definisi class,
+       menyebabkan konflik dengan script.js yang mengharapkan behavior dari style.css. -->
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+
+  <!-- Override CSS: home.html butuh beberapa token CSS miliknya sendiri (gold palette, dll)
+       yang tidak ada di style.css (karena style.css dirancang untuk login).
+       Kita tambal di sini secara bersih tanpa duplikasi fungsi JS. -->
+  <style>
+    :root {
+      --gold:          #D4AF37;
+      --gold-light:    #F4E4C1;
+      --gold-dark:     #B8941F;
+      --accent:        #FF6B35;
+      --surface2:      #252525;
+      --surface3:      #2A2A2A;
+      --text-secondary:#E5E4E2;
+      --shadow-gold:   0 8px 32px rgba(212,175,55,0.2);
+      --sidebar-w:     260px;
+      --navbar-h:      80px;
+      --shadow:        0 8px 32px rgba(0,0,0,0.3);
+      --shadow-md:     0 16px 48px rgba(0,0,0,0.4);
+      --shadow-lg:     0 24px 64px rgba(0,0,0,0.5);
+      --radius:        20px;
+      --radius-sm:     12px;
+      --transition:    0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --bg:            #0A0A0A;
+      --surface:       #1A1A1A;
+      --text:          #FFFFFF;
+      --muted:         #A0A0A0;
+      --border:        #333333;
+      --brand:         #FF4D1C;
+      --brand2:        #FF8C42;
+    }
+
+    body.dark {
+      --bg:            #050505;
+      --surface:       #0F0F0F;
+      --surface2:      #1A1A1A;
+      --surface3:      #1F1F1F;
+      --text:          #FFFFFF;
+      --text-secondary:#F0F0F0;
+      --muted:         #888888;
+      --border:        #2A2A2A;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      transition: background var(--transition), color var(--transition);
+      min-height: 100vh;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50%       { transform: translateY(-20px) rotate(180deg); }
+    }
+    @keyframes sparkle {
+      0%, 100% { opacity: 0.3; transform: translateY(-50%) scale(1); }
+      50%       { opacity: 0.6; transform: translateY(-50%) scale(1.1); }
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== NAVBAR ===== */
+    .navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--navbar-h);
+      background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
+      border-bottom: 1px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      z-index: 1000;
+      backdrop-filter: blur(10px);
+      box-shadow: var(--shadow-gold);
+    }
+    .navbar-brand {
+      font-family: 'Syne', sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-transform: uppercase;
+    }
+    .navbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--gold);
+      background: transparent;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    .nav-btn:hover {
+      background: rgba(212,175,55,0.1);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-gold);
+    }
+    .cart-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+      color: var(--bg);
+      font-size: 10px;
+      font-weight: 700;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      margin-left: 4px;
+    }
+    .menu-toggle {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    /* ===== LAYOUT ===== */
+    .page-layout {
+      display: flex;
+      margin-top: var(--navbar-h);
+      min-height: calc(100vh - var(--navbar-h));
+    }
+
+    /* ===== SIDEBAR ===== */
+    .sidebar {
+      position: fixed;
+      top: var(--navbar-h);
+      left: 0;
+      width: var(--sidebar-w);
+      height: calc(100vh - var(--navbar-h));
+      background: linear-gradient(180deg, var(--surface) 0%, var(--surface2) 100%);
+      border-right: 1px solid var(--gold);
+      padding: 32px 16px;
+      overflow-y: auto;
+      z-index: 900;
+      backdrop-filter: blur(10px);
+    }
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 899;
+    }
+    .sidebar-overlay.active { display: block; }
+    .sidebar-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--gold);
+      padding: 0 12px;
+      margin-bottom: 20px;
+    }
+    .sidebar-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition);
+      text-align: left;
+      margin-bottom: 4px;
+    }
+    .sidebar-btn .icon { font-size: 18px; width: 22px; text-align: center; }
+    .sidebar-btn:hover {
+      background: rgba(212,175,55,0.06);
+      color: var(--gold);
+      border-color: rgba(212,175,55,0.3);
+      transform: translateX(4px);
+    }
+    .sidebar-btn.active {
+      background: rgba(212,175,55,0.15);
+      color: var(--gold);
+      font-weight: 700;
+      border-color: var(--gold);
+      box-shadow: var(--shadow-gold);
+    }
+
+    /* ===== MAIN ===== */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      padding: 32px 28px 60px;
+      max-width: calc(100% - var(--sidebar-w));
+    }
+
+    /* ===== HERO ===== */
+    .hero {
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 50%, var(--accent) 100%);
+      border-radius: var(--radius);
+      padding: 48px;
+      margin-bottom: 40px;
+      position: relative;
+      overflow: hidden;
+      color: #0A0A0A;
+      box-shadow: var(--shadow-lg);
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%);
+      border-radius: 50%;
+      animation: float 6s ease-in-out infinite;
+    }
+    .hero::after {
+      content: '✨';
+      position: absolute;
+      font-size: 100px;
+      right: 40px;
+      top: 50%;
+      transform: translateY(-50%);
+      opacity: 0.3;
+      animation: sparkle 3s ease-in-out infinite;
+    }
+    .hero h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 34px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      line-height: 1.2;
+    }
+    .hero p {
+      font-size: 15px;
+      opacity: 0.85;
+      margin-bottom: 22px;
+    }
+    .hero-chips { display: flex; gap: 10px; flex-wrap: wrap; }
+    .hero-chip {
+      background: rgba(255,255,255,0.25);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.4);
+      color: #0A0A0A;
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all var(--transition);
+    }
+    .hero-chip:hover { background: rgba(255,255,255,0.38); transform: translateY(-2px); }
+
+    /* ===== SEARCH ===== */
+    .search-wrap {
+      position: relative;
+      margin-bottom: 32px;
+    }
+    .search-icon {
+      position: absolute;
+      left: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 17px;
+      pointer-events: none;
+    }
+    #search {
+      width: 100%;
+      padding: 16px 18px 16px 50px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      outline: none;
+      transition: all var(--transition);
+      box-shadow: var(--shadow);
+    }
+    #search:focus {
+      border-color: var(--gold);
+      box-shadow: var(--shadow-gold);
+    }
+    #search::placeholder { color: var(--muted); font-style: italic; }
+
+    /* ===== SECTION HEAD ===== */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .item-count {
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: rgba(212,175,55,0.1);
+      border: 1px solid rgba(212,175,55,0.2);
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+
+    /* ===== TABS ===== */
+    .tab-pane { animation: fadeUp 0.35s ease both; }
+    .tab-pane.hidden { display: none; }
+
+    /* ===== MENU GRID ===== */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+
+    /* ===== CARD ===== */
+    .card {
+      background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      transition: all var(--transition);
+      position: relative;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+    .card:hover {
+      transform: translateY(-7px) scale(1.02);
+      box-shadow: var(--shadow-lg), var(--shadow-gold);
+      border-color: rgba(212,175,55,0.3);
+    }
+    .card:hover::before { opacity: 1; }
+    .card-img-wrap {
+      position: relative;
+      aspect-ratio: 1/1;
+      overflow: hidden;
+      background: var(--surface2);
+    }
+    .card img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s ease;
+      filter: brightness(0.93);
+    }
+    .card:hover img { transform: scale(1.08) rotate(1deg); filter: brightness(1.05); }
+    .card-badge {
+      position: absolute;
+      top: 10px; left: 10px;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+      color: var(--bg);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .card-body {
+      padding: 16px 16px 18px;
+    }
+    .card-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-price {
+      font-family: 'Syne', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+    .add-btn {
+      width: 36px; height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+      color: var(--bg);
+      border: none;
+      border-radius: 10px;
+      font-size: 22px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    .add-btn:hover {
+      transform: scale(1.15) rotate(5deg);
+      box-shadow: 0 8px 24px rgba(212,175,55,0.5);
+    }
+
+    /* ===== CART PANEL ===== */
+    .cart-panel {
+      position: fixed;
+      right: 0;
+      top: var(--navbar-h);
+      bottom: 0;
+      width: 340px;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform var(--transition);
+      z-index: 800;
+      box-shadow: var(--shadow-lg);
+    }
+    .cart-panel.open { transform: translateX(0); }
+    .cart-header {
+      padding: 20px 20px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .cart-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .cart-close {
+      width: 30px; height: 30px;
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: transparent;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 16px;
+    }
+    .cart-items {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px;
+    }
+    .cart-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: var(--muted);
+      gap: 10px;
+    }
+    .cart-empty .emoji { font-size: 48px; }
+    .cart-empty p { font-size: 13px; text-align: center; line-height: 1.6; }
+    .cart-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .cart-item-img {
+      width: 50px; height: 50px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: var(--surface2);
+    }
+    .cart-item-info { flex: 1; min-width: 0; }
+    .cart-item-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cart-item-unit { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .cart-item-price { font-size: 12px; color: var(--gold); font-weight: 600; margin-top: 2px; }
+    .qty-ctrl { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .qty-btn {
+      width: 26px; height: 26px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text);
+      font-size: 15px;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .qty-btn:hover { background: var(--gold); color: #000; border-color: var(--gold); }
+    .qty-num { font-size: 14px; font-weight: 600; min-width: 18px; text-align: center; color: var(--text); }
+    .cart-footer {
+      padding: 16px 20px 24px;
+      border-top: 1px solid var(--border);
+    }
+    .cart-subtotal {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .cart-subtotal span { font-size: 13px; color: var(--muted); }
+    .cart-subtotal strong { font-size: 13px; color: var(--text); }
+    .cart-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .cart-total span { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; color: var(--text); }
+    .cart-total strong { font-family: 'Syne', sans-serif; font-size: 18px; color: var(--gold); }
+    .btn-checkout {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+      color: #000;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform var(--transition), box-shadow var(--transition);
+      letter-spacing: 0.3px;
+    }
+    .btn-checkout:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(212,175,55,0.4);
+    }
+    .btn-clear {
+      width: 100%;
+      padding: 11px;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--muted);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background var(--transition);
+    }
+    .btn-clear:hover { background: var(--surface2); }
+
+    /* ===== ORDER MODAL ===== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      backdrop-filter: blur(5px);
+      z-index: 2000;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal-sheet {
+      background: var(--surface);
+      width: 100%;
+      max-width: 480px;
+      border-radius: 24px 24px 0 0;
+      padding: 32px 28px 40px;
+      transform: translateY(40px);
+      transition: transform 0.3s ease;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .modal-overlay.open .modal-sheet { transform: translateY(0); }
+    .modal-handle {
+      width: 42px; height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      margin: 0 auto 26px;
+    }
+    .modal-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 20px;
+    }
+    .modal-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .modal-input {
+      width: 100%;
+      padding: 13px 15px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 20px;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .modal-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(212,175,55,0.12);
+    }
+    .modal-input::placeholder { color: var(--muted); }
+    .payment-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .payment-opt {
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      background: var(--surface2);
+      cursor: pointer;
+      text-align: center;
+      transition: all var(--transition);
+    }
+    .payment-opt:hover { border-color: var(--gold); transform: translateY(-2px); }
+    .payment-opt.selected {
+      border-color: var(--gold);
+      background: rgba(212,175,55,0.1);
+      box-shadow: 0 0 0 3px rgba(212,175,55,0.1);
+    }
+    .payment-opt .pay-icon { font-size: 26px; margin-bottom: 6px; }
+    .payment-opt .pay-name { font-size: 13px; font-weight: 700; color: var(--text); font-family: 'Syne', sans-serif; }
+    .modal-summary {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    .summary-item {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+      padding: 3px 0;
+    }
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border);
+      margin-top: 10px;
+      padding-top: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .total-row span:last-child { color: var(--gold); font-size: 17px; }
+
+    /* ===== QR MODAL ===== */
+    .qr-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      backdrop-filter: blur(8px);
+      z-index: 3000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+    .qr-modal-overlay.open { opacity: 1; pointer-events: all; }
+    .qr-box {
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 34px 30px;
+      text-align: center;
+      width: 320px;
+      transform: scale(0.88);
+      transition: transform 0.3s ease;
+      box-shadow: var(--shadow-lg);
+    }
+    .qr-modal-overlay.open .qr-box { transform: scale(1); }
+    .qr-box h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .qr-box p { font-size: 13px; color: var(--muted); margin-bottom: 22px; line-height: 1.55; }
+    .qr-img {
+      width: 190px; height: 190px;
+      border-radius: 14px;
+      border: 3px solid var(--border);
+      margin: 0 auto 18px;
+      display: block;
+      background: #fff;
+    }
+    /* FIX: countdown sebelumnya pakai <span id="countdown"> biasa tanpa class.
+       Sekarang kita wrap dengan class .count-num agar styling urgent dari script.js jalan. */
+    .qr-countdown {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+    .qr-countdown .count-num {
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 15px;
+    }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+    .qr-countdown.urgent .count-num { color: #E53935; animation: pulse 1s infinite; }
+
+    /* ===== TOAST ===== */
+    .toast-wrap {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--text);
+      color: var(--bg);
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      animation: toastIn 0.3s ease both;
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.success { border-left: 3px solid #4CAF50; }
+    .toast.error   { border-left: 3px solid #E53935; }
+    .toast.info    { border-left: 3px solid var(--gold); }
+
+    /* ===== FOOTER ===== */
+    footer {
+      margin-left: var(--sidebar-w);
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+      color: #0A0A0A;
+      padding: 40px 30px 22px;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 28px;
+      margin-bottom: 24px;
+    }
+    .footer-brand { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+    .footer-sub { font-size: 13px; opacity: 0.78; line-height: 1.65; }
+    .footer-col h4 { font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.7px; opacity: 0.9; }
+    .footer-col ul { list-style: none; }
+    .footer-col li { font-size: 13px; opacity: 0.75; margin-bottom: 7px; }
+    .footer-bottom {
+      padding-top: 18px;
+      border-top: 1px solid rgba(0,0,0,0.15);
+      font-size: 12px;
+      opacity: 0.65;
+      text-align: center;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      :root { --sidebar-w: 0px; }
+      .sidebar { width: 240px; transform: translateX(-100%); transition: transform var(--transition); }
+      .sidebar.mobile-open { transform: translateX(0); }
+      .menu-toggle { display: inline-flex; }
+      .main { margin-left: 0; max-width: 100%; padding: 20px 16px 60px; }
+      footer { margin-left: 0; }
+      .hero { padding: 28px 24px; }
+      .hero h2 { font-size: 24px; }
+      .hero::after { font-size: 60px; right: 16px; }
+    }
+    @media (max-width: 480px) {
+      .menu-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .cart-panel { width: 100%; }
+      .navbar { padding: 0 16px; }
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div style="display:flex;align-items:center;gap:12px">
+    <button class="menu-toggle" onclick="toggleSidebar()">☰ Menu</button>
+    <div class="navbar-brand">✨ rfqyy RESTO</div>
+  </div>
+  <div class="navbar-right">
+    <button class="nav-btn" onclick="toggleDark()" id="darkBtn">🌙 <span class="label">Mode</span></button>
+    <button class="nav-btn" onclick="openCart()">
+      🛒 Keranjang <span class="cart-badge" id="cartBadge">0</span>
+    </button>
+    <button class="nav-btn" onclick="logout()">Keluar</button>
+  </div>
+</nav>
+
+<!-- SIDEBAR OVERLAY (mobile) -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-label">Kategori</div>
+  <button class="sidebar-btn active" onclick="showTab('makanan', this)">
+    <span class="icon">🍔</span> Makanan
+  </button>
+  <button class="sidebar-btn" onclick="showTab('minuman_panas', this)">
+    <span class="icon">☕</span> Minuman Panas
+  </button>
+  <button class="sidebar-btn" onclick="showTab('camilan', this)">
+    <span class="icon">🍟</span> Camilan
+  </button>
+  <button class="sidebar-btn" onclick="showTab('minuman_dingin', this)">
+    <span class="icon">🧊</span> Minuman Dingin
+  </button>
+  <button class="sidebar-btn" onclick="showTab('minuman_botol', this)">
+    <span class="icon">🍾</span> Minuman Botol
+  </button>
+</aside>
+
+<!-- MAIN -->
+<div class="page-layout">
+  <main class="main">
+
+    <!-- HERO -->
+    <div class="hero">
+      <h2>Pesan Kuliner Premium<br>dari Dapur Kami ✨</h2>
+      <p>Pilihan menu lezat, segar, langsung dari dapur ke mejamu.</p>
+      <div class="hero-chips">
+        <span class="hero-chip">⭐ Premium</span>
+        <span class="hero-chip">🌿 Fresh</span>
+        <span class="hero-chip">🧑‍🍳 Chef's Choice</span>
+        <span class="hero-chip">🎉 Exclusive</span>
+      </div>
+    </div>
+
+    <!-- SEARCH -->
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="search" placeholder="Cari menu..." oninput="searchMenu()">
+    </div>
+
+    <!-- ============ TAB: MAKANAN ============ -->
+    <div id="makanan" class="tab-pane">
+      <div class="section-head">
+        <div class="section-title">🍔 Makanan</div>
+        <div class="item-count">4 menu</div>
+      </div>
+      <div class="menu-grid">
+        <div class="card" data-name="nasi goreng spesial" data-tab="makanan">
+          <div class="card-img-wrap">
+            <img src="https://images.unsplash.com/photo-1512058564366-18510be2db19?w=400&h=400&fit=crop" alt="Nasi Goreng" loading="lazy">
+            <span class="card-badge">🔥 Terlaris</span>
+          </div>
+          <div class="card-body">
+            <div class="card-name">Nasi Goreng Spesial</div>
+            <div class="card-desc">Bumbu rahasia, telur & ayam pilihan</div>
+            <div class="card-footer">
+              <div class="card-price">Rp 12.000</div>
+              <button class="add-btn" onclick="addToCart('Nasi Goreng Spesial', 12000, 'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=400&h=400&fit=crop')">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" data-name="nasi ayam bakar" data-tab="makanan">
+          <div class="card-img-wrap">
+            <img src="https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?w=400&h=400&fit=crop" alt="Nasi Ayam Bakar" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="card-name">Nasi Ayam Bakar</div>
+            <div class="card-desc">Ayam bakar bumbu kecap, sambal & lalapan</div>
+            <div class="card-footer">
+              <div class="card-price">Rp 19.000</div>
+              <button class="add-btn" onclick="addToCart('Nasi Ayam Bakar', 19000, 'https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?w=400&h=400&fit=crop')">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" data-name="mie goreng" data-tab="makanan">
+          <div class="card-img-wrap">
+            <img src="https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=400&h=400&fit=crop" alt="Mie Goreng" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="card-name">Mie Goreng</div>
+            <div class="card-desc">Sayuran segar, telur & bumbu khas</div>
+            <div class="card-footer">
+              <div class="card-price">Rp 10.000</div>
+              <button class="add-btn" onclick="addToCart('Mie Goreng', 10000, 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=400&h=400&fit=crop')">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" data-name="nasi uduk komplit" data-tab="makanan">
+          <div class="card-img-wrap">
+            <img src="https://images.unsplash.com/photo-1548943487-a2e4e43b4853?w=400&h=400&fit=crop" alt="Nasi Uduk" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="card-name">Nasi Uduk Komplit</div>
+            <div class="card-desc">Nasi uduk gurih dengan lauk pilihan</div>
+            <div class="card-footer">
+              <div class="card-price">Rp 15.000</div>
+              <button class="add-btn" onclick="addToCart('Nasi Uduk Komplit', 15000, 'https://images.unsplash.com/photo-1548943487-a2e4e43b4853?w=400&h=400&fit=crop')">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ TAB: MINUMAN PANAS ============ -->
+    <div id="minuman_panas" class="tab-pane hidden">
+      <div class="section-head">
+        <div class="section-title">☕ Minuman Panas</div>
+        <div class="item-count">3 menu</div>
+      </div>
+      <div class="menu-grid">
+        <div class="card" data-name="cappuccino kopi" data-tab="minuman_panas">
+          <div class="card-img-wrap">
+            <img src="https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=400&h=400&fit=crop" alt="Cappuccino" loading="lazy">
+            <span class="card-badge">☕ Favorit</span>
+          </div>
+          <div class="card-body">
+            <div class="card-name">Cappuccino</div>
+            <div class="card-desc">Espresso creamy dengan foam susu lembut</div>
+            <div class="card-footer">
+              <div class="card-price">Rp 15.000</div>
+              <button class="add-btn" onclick="addToCart('Cappuccino', 15000, 'https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=400&h=400&fit=crop')">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" data-name="teh panas manis" data-tab="minuman_panas">
+          <div class="card-img-wrap">
+            <img src="https://images.unsplash.com/photo-1564890369478-c89ca6d9cde9?w=400&h=400&fit=crop" alt="Teh Panas" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="card-name">Teh Panas</div>
+            <div class="card-desc">Teh premium harum dan menyegarkan</div>
+            <div class="card-footer">
+              <div class="card-price">Rp 5.000</div>
+              <button class="add-btn" onclick="addToCart('Teh Panas', 5000, 'https://images.unsplash.com/photo-1564890369478-c89ca6d9cde9?w=400&h=400&fit=crop')">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" data-name="coklat panas minuman" data-tab="minuman_panas">
+          <div class="card-img-wrap">
+            <img src="https://images.unsplash.com/photo-1542990253-0d0f5be5f0ed?w=400&h=400&fit=crop" alt="Coklat Panas" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="card-name">Coklat Panas</div>
+            <div class="card-desc">Dark chocolate premium dengan susu hangat</div>
+            <div class="card-footer">
+              <div class="card-price">Rp 16.000</div>
+              <button class="add-btn" onclick="addToCart('Coklat Panas', 16000, 'https://images.unsplash.com/photo-1542990253-0d0f5be5f0ed?w=400&h=400&fit=crop')">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ TAB: CAMILAN ============ -->
+    <div id="camilan" class="tab-pane hidden">
+      <div class="section-head">
+        <div class="section-title">🍟 Camilan</div>
+        <div class="item-count">3 menu</div>
+      </div>
+      <div class="menu-grid">
+        <div class="card" data-name="kentang goreng french fries" data-tab="camilan">
+          <div class="card-img-wrap">
+            <img src="https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=400&h=400&fit=crop" alt="French Fries" loading="lazy">
+            <span class="card-badge">🍟 Crispy</span>
+          </div>
+          <div class="card-body">
+            <div class="card-name">French Fries</div>
+            <div class="card-desc">Kentang goreng crispy dengan saus pilihan</div>
+            <div class="card-footer">
+              <div class="card-price">Rp 18.000</div>
+              <button class="add-btn" onclick="addToCart('French Fries', 18000, 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=400&h=400&fit=crop')">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" data-name="pisang goreng camilan" data-tab="camilan">
+          <div class="card-img-wrap">
+            <img src="https://images.unsplash.com/photo-1603833665858-e61d17a86224?w=400&h=400&fit=crop" alt="Pisang Goreng" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="card-name">Pisang Goreng</div>
+            <div class="card-desc">Pisang kepok goreng renyah dengan keju & coklat</div>
+            <div class="card-footer">
+              <div class="card-price">Rp 10.000</div>
+              <button class="add-btn" onclick="addToCart('Pisang Goreng', 10000, 'https://images.unsplash.com/photo-1603833665858-e61d17a86224?w=400&h=400&fit=crop')">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" data-name="onion rings bawang" data-tab="camilan">
+          <div class="card-img-wrap">
+            <img src="https://images.unsplash.com/photo-1639024471283-03518883512d?w=400&h=400&fit=crop" alt="Onion Rings" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="card-name">Onion Rings</div>
+            <div class="card-desc">Bawang crispy berlapis tepung, gurih & renyah</div>
+            <div class="card-footer">
+              <div class="card-price">Rp 14.000</div>
+              <button class="add-btn" onclick="addToCart('Onion Rings', 14000, 'https://images.unsplash.com/photo-1639024471283-03518883512d?w=400&h=400&fit=crop')">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ TAB: MINUMAN DINGIN ============ -->
+    <div id="minuman_dingin" class="tab-pane hidden">
+      <div class="section-head">
+        <div class="section-title">🧊 Minuman Dingin</div>
+        <div class="item-count">4 menu</div>
+      </div>
+      <div class="menu-grid">
+        <div class="card" data-name="es teh manis dingin" data-tab="minuman_dingin">
+          <div class="card-img-wrap">
+            <img src="https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400&h=400&fit=crop" alt="Es Teh" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="card-name">Es Teh Manis</div>
+            <div class="card-desc">Teh segar dengan es, manis alami</div>
+            <div class="card-footer">
+              <div class="card-price">Rp 5.000</div>
+              <button class="add-btn" onclick="addToCart('Es Teh Manis', 5000, 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400&h=400&fit=crop')">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" data-name="es jeruk dingin segar" data-tab="minuman_dingin">
+          <div class="card-img-wrap">
+            <img src="https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?w=400&h=400&fit=crop" alt="Es Jeruk" loading="lazy">
+            <span class="card-badge">🍊 Segar</span>
+          </div>
+          <div class="card-body">
+            <div class="card-name">Es Jeruk Peras</div>
+            <div class="card-desc">Jeruk peras segar penuh vitamin C</div>
+            <div class="card-footer">
+              <div class="card-price">Rp 8.000</div>
+              <button class="add-btn" onclick="addToCart('Es Jeruk Peras', 8000, 'https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?w=400&h=400&fit=crop')">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" data-name="es coklat dingin susu" data-tab="minuman_dingin">
+          <div class="card-img-wrap">
+            <img src="https://images.unsplash.com/photo-1579954115545-a95591f28bfc?w=400&h=400&fit=crop" alt="Es Coklat" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="card-name">Es Coklat</div>
+            <div class="card-desc">Coklat premium dingin dengan susu segar</div>
+            <div class="card-footer">
+              <div class="card-price">Rp 12.000</div>
+              <button class="add-btn" onclick="addToCart('Es Coklat', 12000, 'https://images.unsplash.com/photo-1579954115545-a95591f28bfc?w=400&h=400&fit=crop')">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" data-name="jus alpukat dingin buah" data-tab="minuman_dingin">
+          <div class="card-img-wrap">
+            <img src="https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?w=400&h=400&fit=crop" alt="Jus Alpukat" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="card-name">Jus Alpukat</div>
+            <div class="card-desc">Alpukat creamy segar dengan susu & coklat</div>
+            <div class="card-footer">
+              <div class="card-price">Rp 14.000</div>
+              <button class="add-btn" onclick="addToCart('Jus Alpukat', 14000, 'https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?w=400&h=400&fit=crop')">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ TAB: MINUMAN BOTOL ============ -->
+    <div id="minuman_botol" class="tab-pane hidden">
+      <div class="section-head">
+        <div class="section-title">🍾 Minuman Botol</div>
+        <div class="item-count">3 menu</div>
+      </div>
+      <div class="menu-grid">
+        <div class="card" data-name="teh botol sosro" data-tab="minuman_botol">
+          <div class="card-img-wrap">
+            <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=400&fit=crop" alt="Teh Botol" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="card-name">Teh Botol</div>
+            <div class="card-desc">Teh botol dingin segar, pilihan klasik Indonesia</div>
+            <div class="card-footer">
+              <div class="card-price">Rp 6.000</div>
+              <button class="add-btn" onclick="addToCart('Teh Botol', 6000, 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=400&fit=crop')">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" data-name="air mineral botol" data-tab="minuman_botol">
+          <div class="card-img-wrap">
+            <img src="https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=400&h=400&fit=crop" alt="Air Mineral" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="card-name">Air Mineral</div>
+            <div class="card-desc">Air mineral murni 600ml, dingin dan segar</div>
+            <div class="card-footer">
+              <div class="card-price">Rp 4.000</div>
+              <button class="add-btn" onclick="addToCart('Air Mineral', 4000, 'https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=400&h=400&fit=crop')">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" data-name="minuman energi botol sport" data-tab="minuman_botol">
+          <div class="card-img-wrap">
+            <img src="https://images.unsplash.com/photo-1527960471264-932f39eb5846?w=400&h=400&fit=crop" alt="Minuman Energi" loading="lazy">
+            <span class="card-badge">⚡ Energy</span>
+          </div>
+          <div class="card-body">
+            <div class="card-name">Minuman Energi</div>
+            <div class="card-desc">Penambah energi, rasa buah segar</div>
+            <div class="card-footer">
+              <div class="card-price">Rp 8.000</div>
+              <button class="add-btn" onclick="addToCart('Minuman Energi', 8000, 'https://images.unsplash.com/photo-1527960471264-932f39eb5846?w=400&h=400&fit=crop')">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- CART PANEL -->
+<div class="cart-panel" id="cartPanel">
+  <div class="cart-header">
+    <div class="cart-title">🛒 Keranjangmu</div>
+    <button class="cart-close" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-footer" id="cartFooter" style="display:none">
+    <div class="cart-subtotal">
+      <span>Subtotal</span>
+      <strong id="cartSubtotal">Rp 0</strong>
+    </div>
+    <div class="cart-subtotal">
+      <span>Ongkos kirim</span>
+      <strong>Gratis 🎉</strong>
+    </div>
+    <div class="cart-total">
+      <span>Total</span>
+      <strong id="cartTotal">Rp 0</strong>
+    </div>
+    <button class="btn-checkout" onclick="openCheckout()">Checkout →</button>
+    <button class="btn-clear" onclick="clearCart()">🗑 Kosongkan keranjang</button>
+  </div>
+</div>
+
+<!-- ORDER MODAL -->
+<div class="modal-overlay" id="orderModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Selesaikan Pesanan</div>
+
+    <label class="modal-label" for="buyerName">Nama Pemesan</label>
+    <input type="text" class="modal-input" id="buyerName" placeholder="Masukkan namamu...">
+
+    <label class="modal-label" style="margin-top:4px">Metode Pembayaran</label>
+    <div class="payment-options">
+      <div class="payment-opt selected" onclick="selectPayment(this, 'DANA')">
+        <div class="pay-icon">💙</div>
+        <div class="pay-name">DANA</div>
+      </div>
+      <div class="payment-opt" onclick="selectPayment(this, 'QRIS')">
+        <div class="pay-icon">📱</div>
+        <div class="pay-name">QRIS</div>
+      </div>
+    </div>
+
+    <div class="modal-summary">
+      <div id="orderSummaryList"></div>
+      <div class="total-row">
+        <span>Total Bayar</span>
+        <span id="modalTotal">Rp 0</span>
+      </div>
+    </div>
+
+    <button class="btn-checkout" onclick="payNow()">Bayar Sekarang 🎉</button>
+    <button class="btn-clear" onclick="closeModal('orderModal')" style="margin-top:8px">Batal</button>
+  </div>
+</div>
+
+<!-- QR MODAL -->
+<div class="qr-modal-overlay" id="qrModal">
+  <div class="qr-box">
+    <h3>Scan QRIS</h3>
+    <p>Scan QR di bawah menggunakan<br>aplikasi dompet digital favoritmu</p>
+    <img class="qr-img" id="qrImg"
+         src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=rfqyyfood"
+         alt="QR Code">
+    <!-- FIX: tambah class count-num pada span agar styling urgent (pulse merah) dari script.js aktif -->
+    <div class="qr-countdown">Berlaku selama <span class="count-num" id="countdown">120</span> detik</div>
+    <button class="btn-checkout" onclick="confirmQR()">✅ Sudah Dibayar</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand">🍔 RFQYY RESTO</div>
+      <div class="footer-sub">Pesan makanan cepat &<br>mudah, langsung dari dapur.</div>
+    </div>
+    <div class="footer-col">
+      <h4>Kategori</h4>
+      <ul>
+        <li>🍔 Makanan</li>
+        <li>☕ Minuman Panas</li>
+        <li>🍟 Camilan</li>
+        <li>🧊 Minuman Dingin</li>
+        <li>🍾 Minuman Botol</li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Pembayaran</h4>
+      <ul>
+        <li>💙 DANA</li>
+        <li>📱 QRIS</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2026 RFQYY RESTO — Made with ❤️</div>
+</footer>
+
+<!-- FIX: Semua inline script duplikat DIHAPUS dari sini.
+     Dulu ada ~220 baris JS inline yang mendefinisikan ulang fungsi yang sudah ada di script.js
+     (logout, toggleDark, applyDark, showTab, searchMenu, addToCart, updateCart, changeQty,
+     clearCart, openCart, closeCart, openCheckout, closeModal, selectPayment, payNow,
+     confirmQR, startCountdown, showToast, updateCart).
+     Duplikasi ini menyebabkan konflik: fungsi versi lama (lebih simpel) overwrite fungsi
+     canggih dari script.js, sehingga fitur seperti escHtml, bumpBadge, urgent countdown,
+     toast types, dll tidak jalan. -->
+<script src="script.js"></script>
+
+</body>
+</html>
